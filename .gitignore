@@ -1,0 +1,14 @@
+.env
+*.env
+*.key
+*.pem
+*.db
+*.sqlite*
+*.json
+*.log
+*.tar.gz
+*.bak
+__pycache__/
+backups/
+data/
+secrets/
