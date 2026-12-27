@@ -1,3 +1,4 @@
+import living_mind
 import command_center
 import companion
 import emergence, guardian, continuity
@@ -18,7 +19,7 @@ with connect() as c:
  c.execute('INSERT OR IGNORE INTO meta VALUES (?,?)',('birth',str(time.time())))
  c.execute('INSERT OR IGNORE INTO meta VALUES (?,?)',('active','0'))
 with connect() as c:
- guardian.init(c); companion.init(c); continuity.init(c); memory.migrate(c); cognition.init(c); advanced.init(c); evolution.init(c); emergence.init(c)
+ guardian.init(c); companion.init(c); continuity.init(c); memory.migrate(c); cognition.init(c); advanced.init(c); evolution.init(c); emergence.init(c); living_mind.init(c)
  c.execute("UPDATE goals SET status='failed',result='Interrupted by shutdown' WHERE status='running'")
  c.execute("UPDATE curiosity SET status='open' WHERE status='investigating'")
 START=time.monotonic()
@@ -57,6 +58,7 @@ def lookup(term):
 
 def api(c,action,d):
  guardian.check(c,action,d)
+ if action.startswith("mind_"): return living_mind.api(c,action,d)
  if action.startswith("companion_"): return companion.api(sys.modules[__name__],c,action,d)
  if action.startswith("continuity_"): return continuity.api(sys.modules[__name__],c,action,d)
  if action in ("chat","talk","teach","vision","experience","reason"): continuity.touch(c)
@@ -240,7 +242,7 @@ def run():
    previous=now
    try:
     with LOCK,connect() as c:
-     continuity.tick(c); enabled=guardian.background(c,"evolution") and continuity.mode(c)=="active"
+     continuity.tick(c); living_mind.tick(c); enabled=guardian.background(c,"evolution") and continuity.mode(c)=="active"
     if enabled: evolution.daily(sys.modules[__name__]); emergence.daily(sys.modules[__name__])
    except Exception as e: print("Evolution reflection:",e,flush=True)
  threading.Thread(target=heartbeat,daemon=True).start()
@@ -249,3 +251,4 @@ def run():
  finally:
   stop.set(); server.server_close()
 if __name__=='__main__': run()
+
